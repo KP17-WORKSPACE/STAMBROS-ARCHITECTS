@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.stambrosgroup.com/sitemap.xml
