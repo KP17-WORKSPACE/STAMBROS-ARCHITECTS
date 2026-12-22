@@ -11,3 +11,5 @@
 .block-title{font:500 34px/1.2 var(--serif);letter-spacing:-.02em;margin:0 0 30px}.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.gallery figure{margin:0}.gallery img{height:340px}.pager{display:flex;justify-content:space-between;margin-top:46px;font-size:12px;font-weight:700}.video{aspect-ratio:16/9;width:100%;border:0}.section-tight{padding:0 0 90px}
 @media(max-width:1050px){.page-body{grid-template-columns:1fr;gap:44px}.page-side{position:static}.card-list{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.card-list,.gallery{grid-template-columns:1fr}.page-head{padding:46px 0 40px}.gallery img{height:240px}}
+
+.inner>.section-pad:not(.projects)+.section-pad:not(.projects){padding-top:0}

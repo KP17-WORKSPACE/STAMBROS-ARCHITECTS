@@ -10,23 +10,58 @@ nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => 
   menuButton?.setAttribute('aria-expanded', 'false');
 }));
 
-// "Continue to contact": carry the planner answers into the contact form.
-const planner = document.getElementById('project-form');
-const contact = document.getElementById('contact-form');
-if (planner && contact) {
-  planner.addEventListener('submit', event => {
+// Enquiry forms: send in the background, so the page does not reload or move.
+// Without JavaScript the forms still work as ordinary forms.
+document.querySelectorAll('form[data-enquiry]').forEach(form => {
+  const button = form.querySelector('button[type=submit]');
+  const label = button.innerHTML;
+  let state = '';
+
+  const show = (next, html) => {
+    state = next;
+    button.classList.toggle('is-sending', next === 'sending');
+    button.classList.toggle('is-sent', next === 'sent');
+    button.disabled = next !== '';
+    button.innerHTML = html;
+  };
+  const message = (text, type) => {
+    form.querySelectorAll('.form-msg').forEach(node => node.remove());
+    if (!text) return;
+    const node = document.createElement('p');
+    node.className = `form-msg after ${type}`;
+    node.setAttribute('role', type === 'bad' ? 'alert' : 'status');
+    node.textContent = text;
+    button.after(node);
+  };
+
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    for (const [name, value] of new FormData(planner).entries()) {
-      const field = contact.elements[name];
-      if (field && (name !== 'message' || String(value).trim())) field.value = value;
-    }
-    document.getElementById('contact').scrollIntoView();
-    contact.elements.name.focus({ preventScroll: true });
+    if (state) return;
+    const body = new FormData(form);
+    message('');
+    show('sending', '<i class="btn-loader" aria-hidden="true"></i>Sending…');
+    let error = 'Your enquiry was not sent. Check your internet connection and try again.';
+    try {
+      const response = await fetch(form.action, { method: 'POST', body, headers: { Accept: 'application/json' } });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data.message) {
+        form.reset();
+        show('sent', 'Sent ✓');
+        message(data.message, 'ok');
+        return;
+      }
+      error = {
+        419: 'This page was open for too long. Reload it and send again.',
+        422: Object.values(data.errors || {}).flat()[0],
+        429: 'Too many attempts. Please wait a minute and try again.',
+      }[response.status] || 'Something went wrong. Please try again, or call us.';
+    } catch (e) { /* No connection: keep the message above. */ }
+    show('', label);
+    message(error, 'bad');
   });
-}
-contact?.addEventListener('submit', () => {
-  const button = contact.querySelector('button[type=submit]');
-  setTimeout(() => { button.disabled = true; }, 0);
-  setTimeout(() => { button.disabled = false; }, 8000);
+
+  // Typing again after "Sent" makes the form ready for another enquiry.
+  form.addEventListener('input', () => {
+    if (state === 'sent') { show('', label); message(''); }
+  });
 });
-if (contact?.querySelector('.form-msg')) document.getElementById('contact').scrollIntoView();

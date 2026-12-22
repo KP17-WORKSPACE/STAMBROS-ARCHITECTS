@@ -41,6 +41,9 @@ class Lead extends Model
         'first_contacted_at' => 'datetime',
         'closed_at' => 'datetime',
         'project_area' => 'float',
+        'assigned_to' => 'integer',
+        'duplicate_of_id' => 'integer',
+        'client_id' => 'integer',
     ];
 
     protected static function booted()

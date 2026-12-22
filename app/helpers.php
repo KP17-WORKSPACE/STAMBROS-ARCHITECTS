@@ -89,6 +89,12 @@ if (!function_exists('clean_html')) {
     /** Sanitised rich text: article markup only, no scripts, styles or event handlers. */
     function clean_html(?string $html): string
     {
-        return app(\App\Support\HtmlCleaner::class)->clean((string) $html);
+        if ((string) $html === '') {
+            return '';
+        }
+
+        return \Illuminate\Support\Facades\Cache::remember('html:v1:' . sha1($html), 86400, function () use ($html) {
+            return app(\App\Support\HtmlCleaner::class)->clean($html);
+        });
     }
 }

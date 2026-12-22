@@ -52,4 +52,9 @@ $app->singleton(
 |
 */
 
+$app->bind(
+    Illuminate\Foundation\Bootstrap\HandleExceptions::class,
+    App\Bootstrap\HandleExceptions::class
+);
+
 return $app;

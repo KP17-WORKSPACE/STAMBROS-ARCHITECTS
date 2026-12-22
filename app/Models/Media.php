@@ -12,7 +12,7 @@ class Media extends Model
 
     protected $guarded = ['id'];
 
-    protected $casts = ['variants' => 'array'];
+    protected $casts = ['variants' => 'array', 'folder_id' => 'integer'];
 
     private static $found = [];
 

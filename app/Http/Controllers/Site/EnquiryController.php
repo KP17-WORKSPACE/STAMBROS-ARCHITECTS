@@ -19,7 +19,13 @@ class EnquiryController extends Controller
             $leads->createFromWebsite($data, TrackAttribution::read($request), $request->ip());
         }
 
-        return redirect()->to(strtok(url()->previous(), '?#') . '#contact')
-            ->with('enquiry_sent', 'Thank you. We have received your enquiry and will contact you soon.');
+        $message = 'Thank you. We have received your enquiry and will contact you soon.';
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message]);
+        }
+
+        return redirect()->to(strtok(url()->previous(), '?#') . $request->anchor())
+            ->with('enquiry_form', $request->formName())
+            ->with('enquiry_sent', $message);
     }
 }

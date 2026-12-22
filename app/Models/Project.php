@@ -17,6 +17,7 @@ class Project extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
+        'client_id' => 'integer',
         'start_date' => 'date',
         'expected_end_date' => 'date',
         'actual_end_date' => 'date',

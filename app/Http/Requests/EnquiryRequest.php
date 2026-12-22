@@ -14,15 +14,34 @@ class EnquiryRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        $this->errorBag = $this->formName();
+    }
+
+    /** The homepage has two forms; each shows its own messages. */
+    public function formName(): string
+    {
+        return $this->input('form') === 'project' ? 'project' : 'contact';
+    }
+
+    /** Page anchor of the form that was sent. */
+    public function anchor(): string
+    {
+        return $this->formName() === 'project' ? '#project-form' : '#contact-form';
+    }
+
     public function rules()
     {
+        $project = $this->formName() === 'project';
+
         return [
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:190',
             'phone' => ['nullable', 'string', 'max:25', 'regex:/^[\d\s()+.-]{7,}$/'],
-            'message' => 'required|string|max:3000',
-            'service' => 'nullable|string|max:190',
-            'project_category' => ['nullable', Rule::in(Lead::CATEGORIES)],
+            'message' => [$project ? 'nullable' : 'required', 'string', 'max:3000'],
+            'service' => [$project ? 'required' : 'nullable', 'string', 'max:190'],
+            'project_category' => [$project ? 'required' : 'nullable', Rule::in(Lead::CATEGORIES)],
             'project_area' => 'nullable|numeric|min:1|max:99999999',
             'project_location' => 'nullable|string|max:190',
         ];
@@ -48,9 +67,8 @@ class EnquiryRequest extends FormRequest
         return (string) $this->input('company_website') !== '';
     }
 
-    /** Errors are shown inside the contact form, so go back to it. */
     protected function getRedirectUrl()
     {
-        return url()->previous() . '#contact';
+        return strtok(url()->previous(), '#') . $this->anchor();
     }
 }

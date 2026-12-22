@@ -15,7 +15,9 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->command('followups:remind')->everyFiveMinutes()->withoutOverlapping();
+        // Shared hosting has no permanent worker, so the scheduler empties the mail queue.
+        $schedule->command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping(5);
     }
 
     /**
