@@ -1,0 +1,1 @@
+<div class="gallery">@foreach ($images as $image)<figure><x-img :src="$image['path'] ?? ''" :alt="$image['alt'] ?? ''" sizes="(max-width:600px) 100vw, 620px"/>@if (!empty($image['caption']))<figcaption>{{ $image['caption'] }}</figcaption>@endif</figure>@endforeach</div>

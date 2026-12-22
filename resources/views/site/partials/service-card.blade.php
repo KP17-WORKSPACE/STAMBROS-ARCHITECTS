@@ -1,0 +1,1 @@
+          <a class="service-card" href="{{ $service->hasPublicPage() ? url($service->publicPath()) : site_link($fallback ?? '#contact') }}"><span class="service-no">{{ sprintf('%02d', $number) }}</span><div class="service-icon">{{ $service->icon }}</div><h3>{{ fmt($service->card_heading ?: $service->name) }}</h3><p>{{ $service->summary }}</p><span class="card-arrow">↗</span></a>

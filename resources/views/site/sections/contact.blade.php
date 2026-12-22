@@ -1,0 +1,9 @@
+@php($phones = array_filter(array_map('trim', explode("\n", (string) setting('phones')))))
+    <section class="contact section-pad" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-brand"><a class="brand" href="{{ site_link('#top') }}"><svg class="brand-mark" viewBox="0 0 52 52" aria-hidden="true"><path d="M5 45V30L15 20V45M19 45V12L29 4V45M33 45V24L43 14V45M2 45H49" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="brand-type"><strong>{{ setting('brand_line1') }}</strong><small>{{ setting('brand_line2') }}</small></span></a><p>{{ fmt(setting('slogan')) }}</p><span class="contact-location">{{ fmt(setting('location_text')) }}</span></div>
+        <div><p class="eyebrow">{{ $c['eyebrow'] ?? '' }}</p><h3>{{ fmt($c['heading'] ?? '') }}</h3><p class="contact-detail"><span>EMAIL</span><a href="mailto:{{ setting('email') }}">{{ setting('email') }}</a></p><p class="contact-detail"><span>PHONE / WHATSAPP</span>@foreach ($phones as $phone)<a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}">{{ $phone }}</a>@if (!$loop->last) / @endif @endforeach</p><p class="contact-detail"><span>OFFICE</span><address><strong>{{ setting('address') }}</strong></address></p></div>
+        @include('site.partials.enquiry-form')
+        <div class="map-panel">@if (setting('map_embed_url'))<iframe class="map-art" src="{{ setting('map_embed_url') }}" title="Map of our office" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>@else<div class="map-art"><span class="map-pin">●</span><span class="map-label">{{ fmt(setting('map_label')) }}</span><span class="map-road road-one"></span><span class="map-road road-two"></span></div>@endif<p>{{ $c['map_title'] ?? '' }}</p>@if (!empty($c['map_note']))<small>{{ $c['map_note'] }}</small>@endif</div>
+      </div>
+    </section>
